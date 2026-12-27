@@ -1,0 +1,53 @@
+[workspace]
+members = ["apps/*"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+version = "0.2.5"
+repository = "https://github.com/crabtalk/apps"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+# crabtalk
+berm = "0.2.5"
+berm-api = "0.2.5"
+berm-host = "0.2.5"
+berm-lang = "0.2.5"
+crabkit = "0.2.5"
+robots = { package = "crab-robots", version = "0.2.5" }
+sitemap = { package = "crab-sitemap", version = "0.2.5" }
+
+# crates-io
+anyhow = "1.0"
+axum = "0.8"
+http-link = "1.0.1"
+rusqlite = { package = "berm-rusqlite", version = "0.39", features = ["bundled", "hooks", "backup"] }
+scraper = { version = "0.27", default-features = false }
+serde_json = { version = "1", default-features = false, features = ["raw_value"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time"] }
+url = { version = "2.5", default-features = false }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = 0
+
+[profile.release]
+strip = "symbols"
+
+[profile.dev.package.cranelift-codegen]
+opt-level = 3
+[profile.dev.package.cranelift-frontend]
+opt-level = 3
+[profile.dev.package.cranelift-entity]
+opt-level = 3
+[profile.dev.package.cranelift-bforest]
+opt-level = 3
+[profile.dev.package.regalloc2]
+opt-level = 3
+[profile.dev.package.wasmtime-internal-cranelift]
+opt-level = 3
+[profile.dev.package.berm-libsqlite3-sys]
+opt-level = 3
