@@ -1,6 +1,14 @@
 [storage]
 size = "64MiB"
 
+[ui]
+build = "npm install --silent --no-audit --no-fund && npm run build"
+watch = "npm run watch"
+
+[ui.pages.inbox]
+title = "Feedback"
+description = "What people and their AIs sent, for the owner to read and clear; for anyone else, a box to write in."
+
 [image]
 name = "crabtalk/feedback"
 public = true
