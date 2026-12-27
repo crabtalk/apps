@@ -28,6 +28,8 @@ crab call {{service}} report '{"site":"example.com"}'
 
 It answers the stored `report`, how many stored audits scored `below` it and how many there are (`of`), and `scores`, how many passed each of 0 to 9 checks; null for a domain never audited. Through the service's own MCP server, it needs no sign-in.
 
+In a chat that shows MCP Apps, `audit` and `report` open a page: the score, what to fix first and what already works, with a button to check the site again.
+
 Agents call all three through the service's own MCP server or through [CrabTalk MCP](https://crabtalk.ai/docs/platform/mcp).
 
 ## The nine checks

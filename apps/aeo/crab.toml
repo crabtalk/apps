@@ -4,6 +4,14 @@ fetch = ["*"]
 [storage]
 size = "256MiB"
 
+[ui]
+build = "npm install --silent --no-audit --no-fund && npm run build"
+watch = "npm run watch"
+
+[ui.pages.report]
+title = "AEO"
+description = "How well AIs can read a site: its score, what to fix first and what already works."
+
 [image]
 name = "crabtalk/aeo"
 public = true

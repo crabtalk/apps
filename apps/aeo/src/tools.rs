@@ -29,6 +29,7 @@ const MATCHED: &str = "(?1 IS NULL OR domain IN (SELECT value FROM json_each(?1)
     catalog = "ai-search.readiness",
     prompt = "score stripe.com for AI crawlers and agents",
     prompt = "audit example.com for answer engines and tell me what to fix first",
+    ui = "report",
     budget(cpu = 500000, read = 10, written = 10, memory = 128)
 )]
 pub fn audit(
@@ -85,6 +86,7 @@ pub fn audit(
     access = "anonymous",
     catalog = "ai-search.readiness",
     prompt = "show the last agent readiness audit of example.com",
+    ui = "report",
     budget(cpu = 100000, read = 10000, written = 1, memory = 32)
 )]
 pub fn report(
