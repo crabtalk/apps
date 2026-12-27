@@ -69,7 +69,7 @@ async fn anyone_sends_and_the_owner_alone_reads_newest_first() -> Result<()> {
     assert_eq!(read["messages"][1]["at"], 1_000);
     assert_eq!(
         read["messages"][0].as_object().unwrap().len(),
-        3,
+        4,
         "nothing about the sender"
     );
 
@@ -105,16 +105,17 @@ async fn anyone_sends_and_the_owner_alone_reads_newest_first() -> Result<()> {
 }
 
 #[tokio::test]
-async fn empty_and_overlong_feedback_is_refused() -> Result<()> {
+async fn empty_feedback_is_skipped_and_overlong_refused() -> Result<()> {
     let host = TestHost::open(1_000).await?;
     host.deploy(SERVICE, &test::build("crab-feedback")?).await?;
-    for text in ["   ".to_owned(), "x".repeat(4_001)] {
-        assert!(
-            call(&host, "send", json!({"text": text}), None)
-                .await
-                .is_err()
-        );
+    for text in ["", "   "] {
+        call(&host, "send", json!({"text": text}), None).await?;
     }
+    assert!(
+        call(&host, "send", json!({"text": "x".repeat(4_001)}), None)
+            .await
+            .is_err()
+    );
     let read = call(
         &host,
         "feedback",
@@ -190,6 +191,56 @@ async fn the_owner_alone_marks_done_and_deletes() -> Result<()> {
                 .is_err(),
             "{tool} on a message that is gone"
         );
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_period_answers_what_arrived_in_it_done_or_not() -> Result<()> {
+    let host = TestHost::open(1_000).await?;
+    host.deploy(SERVICE, &test::build("crab-feedback")?).await?;
+    let owner = Some(json!({"id": "crabtalk"}));
+    for text in ["one", "two", "three", "four"] {
+        call(&host, "send", json!({"text": text}), None).await?;
+        host.advance(1_000);
+    }
+    let all = call(&host, "feedback", json!({}), owner.clone()).await?;
+    let three = &all["messages"][1]["id"];
+    call(&host, "mark", json!({"id": three}), owner.clone()).await?;
+
+    let read = async |args: Value| -> Result<(Vec<String>, Value, Value)> {
+        let read = call(&host, "feedback", args, owner.clone()).await?;
+        let texts = read["messages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|message| message["text"].as_str().unwrap().to_owned())
+            .collect();
+        Ok((texts, read["open"].clone(), read["next"].clone()))
+    };
+    let period = json!({"since": "1970-01-01T08:00:02+08:00", "until": "1970-01-01T00:00:04Z"});
+    let (texts, open, _) = read(period.clone()).await?;
+    assert_eq!(texts, ["three", "two"]);
+    assert_eq!(open, 1);
+
+    let with = |key: &str, value: Value| {
+        let mut args = period.clone();
+        args[key] = value;
+        args
+    };
+    assert_eq!(read(with("done", json!(true))).await?.0, ["three"]);
+    assert_eq!(read(with("done", json!(false))).await?.0, ["two"]);
+    let (texts, _, next) = read(with("limit", json!(1))).await?;
+    assert_eq!(texts, ["three"]);
+    assert_eq!(read(with("before", next)).await?.0, ["two"]);
+
+    assert_eq!(
+        read(json!({"since": "1970-01-01T00:00:03Z"})).await?.0,
+        ["four", "three"]
+    );
+    assert!(read(json!({"since": "2026-12-21"})).await?.0.is_empty());
+    for time in ["this week", "now", "12", ""] {
+        assert!(read(json!({"since": time})).await.is_err(), "{time:?}");
     }
     Ok(())
 }

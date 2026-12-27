@@ -2,6 +2,7 @@ import type { App } from "@modelcontextprotocol/ext-apps";
 import type { Tools } from "../crab.d.ts";
 
 export type Inbox = Tools["feedback"]["result"];
+export type Asked = Pick<Tools["feedback"]["arguments"], "done" | "since" | "until">;
 export type Message = Inbox["messages"][number];
 export type CallToolResult = Awaited<ReturnType<App["callServerTool"]>>;
 

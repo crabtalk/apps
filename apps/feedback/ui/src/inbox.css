@@ -30,6 +30,7 @@ strong { font-weight: 600; }
 
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px 12px; }
 .address { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--color-text-secondary); user-select: all; }
+.period { font-size: 13px; text-align: right; color: var(--color-text-secondary); }
 .tabs { display: flex; gap: 20px; padding: 0 20px; border-bottom: 1px solid var(--color-border-primary); }
 .tabs button { margin-bottom: -1px; padding: 8px 0 10px; border-bottom: 2px solid transparent; font-size: 14px; font-weight: 500; color: var(--color-text-secondary); }
 .tabs [aria-selected="true"] { border-color: currentColor; color: var(--color-text-primary); }
@@ -44,6 +45,7 @@ article { border-top: 1px solid var(--color-border-primary); }
 time { flex: none; width: 60px; padding-top: 2px; font-size: 13px; white-space: nowrap; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 .text { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow-wrap: anywhere; }
 .open .text { display: block; white-space: pre-wrap; }
+.all .done .text { color: var(--color-text-secondary); }
 .line svg { flex: none; width: 16px; height: 16px; margin-top: 3px; color: var(--color-text-secondary); transition: transform 0.15s; }
 .open .line svg { transform: rotate(90deg); }
 .actions { min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 20px 18px 92px; }

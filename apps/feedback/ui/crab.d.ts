@@ -2,7 +2,7 @@
 
 export interface Tools {
   "delete": { arguments: { id: number }; result: null };
-  "feedback": { arguments: { before?: number | null; done?: boolean | null; limit?: number | null }; result: Inbox };
+  "feedback": { arguments: { before?: number | null; done?: boolean | null; limit?: number | null; since?: string | null; until?: string | null }; result: Inbox };
   "mark": { arguments: { done?: boolean | null; id: number }; result: null };
   "send": { arguments: { text: string }; result: null };
 }
@@ -12,6 +12,8 @@ export type ToolName = keyof Tools;
 export interface Feedback {
   /** When it arrived, in Unix milliseconds. */
   at: number;
+  /** Whether the owner marked it done. */
+  done: boolean;
   id: number;
   text: string;
 }
@@ -23,7 +25,7 @@ export interface Inbox {
   messages: Feedback[];
   /** Pass as `before` for the next page; absent on the last. */
   next?: number;
-  /** Messages not marked done, counted up to 1,000. */
+  /** Messages not marked done, from `since` to `until` when given, counted up to 1,000. */
   open: number;
   /** Whether the caller owns this deployment. Anyone else gets no messages and no count. */
   owner: boolean;

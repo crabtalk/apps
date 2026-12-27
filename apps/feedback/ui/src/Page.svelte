@@ -9,11 +9,11 @@ import {
 } from "@modelcontextprotocol/ext-apps";
 import Inbox from "./Inbox.svelte";
 import Send from "./Send.svelte";
-import { answer, reason, type Inbox as Opened } from "./feedback.ts";
+import { answer, reason, type Asked, type Inbox as Opened } from "./feedback.ts";
 
 let app = $state.raw<App | null>(null);
 let opened = $state.raw<Opened | null>(null);
-let done = $state(false);
+let asked = $state.raw<Asked>({});
 let error = $state<string | null>(null);
 
 function applyHost(context: McpUiHostContext) {
@@ -25,7 +25,7 @@ function applyHost(context: McpUiHostContext) {
 onMount(async () => {
   const instance = new App({ name: "feedback", version: "0.1.0" });
   instance.ontoolinput = ({ arguments: args }) => {
-    done = args?.done === true;
+    asked = { done: args?.done as Asked["done"], since: args?.since as Asked["since"], until: args?.until as Asked["until"] };
   };
   instance.ontoolresult = (result) => {
     try {
@@ -50,7 +50,7 @@ onMount(async () => {
   <p class="blank muted">Loading…</p>
 {:else if opened.owner}
   {#key opened}
-    <Inbox {app} {opened} startDone={done} />
+    <Inbox {app} {opened} {asked} />
   {/key}
 {:else}
   <Send {app} />

@@ -3,7 +3,6 @@ import type { Message } from "./feedback.ts";
 
 let {
   message,
-  done,
   busy,
   open,
   toggle,
@@ -11,7 +10,6 @@ let {
   remove,
 }: {
   message: Message;
-  done: boolean;
   busy: boolean;
   open: boolean;
   toggle: () => void;
@@ -24,7 +22,7 @@ let asking = $state(false);
 const time = $derived(new Date(message.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
 </script>
 
-<article class={{ open }}>
+<article class={{ open, done: message.done }}>
   <button class="line" aria-expanded={open} onclick={toggle}>
     <time datetime={new Date(message.at).toISOString()}>{time}</time>
     <span class="text">{message.text}</span>
@@ -37,7 +35,7 @@ const time = $derived(new Date(message.at).toLocaleTimeString(undefined, { hour:
         <button class="button" disabled={busy} onclick={remove}>Delete</button>
         <button class="button" onclick={() => (asking = false)}>Keep</button>
       {:else}
-        <button class="button main" disabled={busy} onclick={mark}>{done ? "Move to inbox" : "Mark done"}</button>
+        <button class="button main" disabled={busy} onclick={mark}>{message.done ? "Move to inbox" : "Mark done"}</button>
         <button class="button" onclick={() => (asking = true)}>Delete</button>
       {/if}
     </div>
