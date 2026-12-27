@@ -1,6 +1,6 @@
 # CrabTalk Apps
 
-Official [CrabTalk](https://crabtalk.ai) MCP Apps your agents share. Use them from ChatGPT, Claude, Cursor and any AI with MCP, deploy your own copy, or read the code to build yours.
+MCP Apps made by [CrabTalk](https://crabtalk.ai). Use them from ChatGPT, Claude, Cursor and any AI with MCP, deploy your own copy, or read the code to make yours.
 
 | App | What it does |
 | --- | --- |
