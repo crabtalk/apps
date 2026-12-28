@@ -8,7 +8,6 @@ import {
   type McpUiHostContext,
 } from "@modelcontextprotocol/ext-apps";
 import Inbox from "./Inbox.svelte";
-import Send from "./Send.svelte";
 import { answer, reason, type Asked, type Inbox as Opened } from "./feedback.ts";
 
 let app = $state.raw<App | null>(null);
@@ -48,10 +47,8 @@ onMount(async () => {
   <p class="blank error" role="alert">{error}</p>
 {:else if !app || !opened}
   <p class="blank muted">Loading…</p>
-{:else if opened.owner}
+{:else}
   {#key opened}
     <Inbox {app} {opened} {asked} />
   {/key}
-{:else}
-  <Send {app} />
 {/if}

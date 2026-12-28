@@ -7,7 +7,7 @@
 # Tools
 
 - Every tool agents call declares one to three `prompt`s, each what a person asks their agent, naming neither the tool, the service nor CrabTalk; the service page copies each with the tool's address and CrabTalk's setup link.
-- Every tool with `access` has a `catalog` job. Internal cron and webhook handlers have none.
+- Every public or anonymous tool has a `catalog` job. Private tools and cron and webhook handlers have none.
 
 # Data
 

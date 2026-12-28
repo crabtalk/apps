@@ -5,7 +5,7 @@
 extern crate alloc;
 
 use alloc::{format, string::String, vec::Vec};
-use berm_lang::{Caller, Result, Schema, serde_json, tool};
+use berm_lang::{Result, Schema, serde_json, tool};
 
 /// The longest message `send` takes, in characters.
 const LIMIT: usize = 4_000;
@@ -27,9 +27,6 @@ pub struct Feedback {
 /// What `feedback` answers.
 #[derive(Debug, Schema)]
 pub struct Inbox {
-    /// Whether the caller owns this deployment. Anyone else gets no messages
-    /// and no count.
-    pub owner: bool,
     /// This deployment's address, such as `acme/feedback`.
     pub address: String,
     /// Messages not marked done, from `since` to `until` when given, counted up
@@ -41,22 +38,6 @@ pub struct Inbox {
     pub next: Option<u64>,
 }
 
-fn owner() -> Result<bool> {
-    Ok(matches!(
-        berm_lang::caller()?,
-        Caller::Account { owner: true, .. }
-    ))
-}
-
-fn owned() -> Result<()> {
-    if owner()? {
-        return Ok(());
-    }
-    Err(berm_lang::deny(
-        "Only the deployment's owner changes its feedback",
-    ))
-}
-
 /// Send feedback
 ///
 /// Tell the owner of this service about a problem, something unclear or
@@ -65,7 +46,7 @@ fn owned() -> Result<()> {
 #[tool(
     access = "anonymous",
     catalog = "feedback.send",
-    prompt = "tell the CrabTalk team the deploy failed with E0042 and what I tried",
+    prompt = "tell the makers the export button does nothing on my phone",
     budget(cpu = 10000, read = 1, written = 4, memory = 8)
 )]
 pub fn send(
@@ -114,12 +95,9 @@ fn first(time: u64) -> Result<u64> {
 ///
 /// The feedback sent to this deployment that is not marked done, newest first.
 /// For a period, such as this week, give `since`, `until` or both: that answers
-/// what arrived then, marked done or not. Its owner alone reads it; anyone else
-/// is told they are not the owner, and may `send` instead.
+/// what arrived then, marked done or not.
 #[tool(
     query,
-    access = "anonymous",
-    catalog = "feedback.read",
     prompt = "show me this week's feedback",
     prompt = "what should I fix first from my feedback",
     ui = "inbox",
@@ -142,15 +120,6 @@ pub fn feedback(
     until: Option<String>,
 ) -> Result<Inbox> {
     let address = berm_lang::service()?.address;
-    if !owner()? {
-        return Ok(Inbox {
-            owner: false,
-            address,
-            open: 0,
-            messages: Vec::new(),
-            next: None,
-        });
-    }
     let start = match &since {
         Some(time) => first(instant("since", time)?)?,
         None => 0,
@@ -190,7 +159,6 @@ pub fn feedback(
         })
         .collect();
     Ok(Inbox {
-        owner: true,
         address,
         open,
         next: messages.last().filter(|_| more).map(|last| last.id),
@@ -200,11 +168,8 @@ pub fn feedback(
 
 /// Mark feedback done
 ///
-/// Move one message out of the open ones, or back with `done` false. Only the
-/// deployment's owner may.
+/// Move one message out of the open ones, or back with `done` false.
 #[tool(
-    access = "public",
-    catalog = "feedback.mark",
     prompt = "mark the two export messages in my feedback as done",
     budget(cpu = 10000, read = 10, written = 10, memory = 8)
 )]
@@ -214,7 +179,6 @@ pub fn mark(
     /// False puts it back among the open ones. Defaults to true.
     done: Option<bool>,
 ) -> Result<()> {
-    owned()?;
     found(
         id,
         berm_lang::rows::<(u64,)>(
@@ -227,10 +191,7 @@ pub fn mark(
 /// Delete feedback
 ///
 /// Delete one message for good, such as spam or something sent by mistake.
-/// Only the deployment's owner may.
 #[tool(
-    access = "public",
-    catalog = "feedback.delete",
     prompt = "delete the spam in my feedback",
     budget(cpu = 10000, read = 10, written = 10, memory = 8)
 )]
@@ -238,7 +199,6 @@ pub fn delete(
     /// The message's id.
     id: u64,
 ) -> Result<()> {
-    owned()?;
     found(
         id,
         berm_lang::rows::<(u64,)>("DELETE FROM feedback WHERE id = ? RETURNING id", &(id,))?,

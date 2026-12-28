@@ -96,10 +96,10 @@ async fn anyone_sends_and_the_owner_alone_reads_newest_first() -> Result<()> {
         Some(json!({"id": "bob"})),
         Some(json!({"id": "crabtalk", "app": "site"})),
     ] {
-        let shown = call(&host, "feedback", json!({}), caller.clone()).await?;
-        assert_eq!(shown["owner"], false, "{caller:?}");
-        assert_eq!(shown["open"], 0, "{caller:?}");
-        assert_eq!(shown["messages"], json!([]), "{caller:?}");
+        let refused = call(&host, "feedback", json!({}), caller.clone())
+            .await
+            .unwrap_err();
+        assert!(refused.to_string().starts_with("404"), "{caller:?}");
     }
     Ok(())
 }

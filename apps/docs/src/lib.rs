@@ -136,7 +136,6 @@ impl Crawler for Docs {
 /// failed last time, a run after another until none is left.
 #[tool(
     cron,
-    access = "internal",
     budget(cpu = 100000, read = 1000000, written = 1000, memory = 64)
 )]
 pub fn crawl() -> Result<()> {

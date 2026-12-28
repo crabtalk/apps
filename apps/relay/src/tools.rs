@@ -165,10 +165,7 @@ pub fn delivery(agent: String) -> Result<Option<Delivery>> {
 /// Send due Grok wakes
 ///
 /// Attempt up to five due Grok wakes.
-#[tool(
-    access = "internal",
-    budget(cpu = 100000, read = 10000, written = 50, memory = 16)
-)]
+#[tool(budget(cpu = 100000, read = 10000, written = 50, memory = 16))]
 pub fn deliver() -> Result<u64> {
     Delivery::tick()
 }

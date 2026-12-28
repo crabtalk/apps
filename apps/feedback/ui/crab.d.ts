@@ -27,6 +27,4 @@ export interface Inbox {
   next?: number;
   /** Messages not marked done, from `since` to `until` when given, counted up to 1,000. */
   open: number;
-  /** Whether the caller owns this deployment. Anyone else gets no messages and no count. */
-  owner: boolean;
 }

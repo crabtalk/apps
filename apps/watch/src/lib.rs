@@ -232,7 +232,6 @@ fn want(url: &str, first: bool) -> Result<bool, CallError> {
 /// read only what was watched since.
 #[tool(
     cron,
-    access = "internal",
     budget(cpu = 100000, read = 1000000, written = 1000, memory = 64)
 )]
 pub fn check() -> Result<()> {
